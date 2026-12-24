@@ -4,13 +4,142 @@ To change this license header, choose License Headers in Project Properties.
 To change this template file, choose Tools | Templates
 and open the template in the editor.
 -->
+<!DOCTYPE html>
 <html>
-    <head>
-        <title>TODO supply a title</title>
-        <meta charset="UTF-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    </head>
-    <body>
-        <div>TODO write content</div>
-    </body>
+<head>
+    <meta charset="UTF-8">
+    <title>UniGig+- | Campus Part-Time Jobs</title>
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+
+    <!-- Top Navigation Bar -->
+    <div class="navbar">
+        <a class="brand" href="index.html">UniGig+-</a>
+        <div class="nav-right">
+            <a href="index.html">Job List</a>
+            <a class="login-btn" href="login.jsp">Login / Register</a>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+
+        <!-- Hero Banner + Search -->
+        <div class="hero">
+            <h1>Find Part-Time Campus Jobs</h1>
+            <p>Browse available jobs around university, log in to apply, and track your earnings easily.</p>
+
+            <form action="#" method="get" class="search-box" onsubmit="return searchJobs();">
+                <input type="text" id="keyword" name="keyword" placeholder="Search job title...">
+                <select id="category" name="category">
+                    <option value="">All categories</option>
+                    <option value="Events">Events</option>
+                    <option value="Library">Library</option>
+                    <option value="Admin">Admin</option>
+                </select>
+                <button type="submit" class="btn">Search</button>
+                <button type="button" class="btn btn-secondary" onclick="resetSearch();">Reset</button>
+            </form>
+        </div>
+
+        <!-- Job Listing Section -->
+        <h2 class="section-title">Available Jobs</h2>
+        <p id="resultCount" class="result-count">3 job(s) found</p>
+
+        <div class="job-list">
+            <!-- Job 1 -->
+            <div class="job-card">
+                <h3>Event Usher</h3>
+                <p class="job-employer">Student Affairs Dept</p>
+                <span class="job-rate">RM 12/hr</span>
+                <p class="job-desc">Help guests at campus events.</p>
+                <div>
+                    <span class="job-tag">Events</span>
+                    <span class="job-tag">Main Campus</span>
+                </div>
+                <p class="job-date">Dates: 1-20 Dec 2026</p>
+                <a class="btn" href="jobDetails.jsp?id=1">View details</a>
+            </div>
+
+            <!-- Job 2 (sample placeholder details) -->
+            <div class="job-card">
+                <h3>Library Shelving Assistant</h3>
+                <p class="job-employer">University Library</p>
+                <span class="job-rate">RM 10/hr</span>
+                <p class="job-desc">Sort and arrange returned books onto shelves during busy hours.</p>
+                <div>
+                    <span class="job-tag">Library</span>
+                    <span class="job-tag">Main Library</span>
+                </div>
+                <p class="job-date">Dates: Sample dates</p>
+                <a class="btn" href="jobDetails.jsp?id=2">View details</a>
+            </div>
+
+            <!-- Job 3 (sample placeholder details) -->
+            <div class="job-card">
+                <h3>Data Entry Clerk</h3>
+                <p class="job-employer">Registrar Office</p>
+                <span class="job-rate">RM 14/hr</span>
+                <p class="job-desc">Assist office staff with updating student records and spreadsheets.</p>
+                <div>
+                    <span class="job-tag">Admin</span>
+                    <span class="job-tag">Admin Block</span>
+                </div>
+                <p class="job-date">Dates: Sample dates</p>
+                <a class="btn" href="jobDetails.jsp?id=3">View details</a>
+            </div>
+        </div>
+
+        <div id="noResults" class="no-results">
+            No jobs match your search. Click <b>Reset</b> to see all jobs again.
+        </div>
+
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        &copy; 2026 UniGig+- | Campus Part-Time Job Platform
+    </div>
+
+    <!-- Simple Search Script (for static HTML preview) -->
+    <script>
+        function searchJobs() {
+            var keyword = document.getElementById("keyword").value.toLowerCase();
+            var category = document.getElementById("category").value.toLowerCase();
+            var cards = document.getElementsByClassName("job-card");
+            var count = 0;
+
+            for (var i = 0; i < cards.length; i++) {
+                var text = cards[i].innerText.toLowerCase();
+                var matchKeyword = (keyword === "" || text.indexOf(keyword) !== -1);
+                var matchCategory = (category === "" || text.indexOf(category) !== -1);
+
+                if (matchKeyword && matchCategory) {
+                    cards[i].style.display = "inline-block";
+                    count++;
+                } else {
+                    cards[i].style.display = "none";
+                }
+            }
+
+            document.getElementById("resultCount").innerHTML = count + " job(s) found";
+
+            if (count === 0) {
+                document.getElementById("noResults").style.display = "block";
+            } else {
+                document.getElementById("noResults").style.display = "none";
+            }
+
+            return false;
+        }
+
+        function resetSearch() {
+            document.getElementById("keyword").value = "";
+            document.getElementById("category").value = "";
+            searchJobs();
+        }
+    </script>
+
+</body>
 </html>
