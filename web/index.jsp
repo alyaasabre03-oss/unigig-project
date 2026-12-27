@@ -6,6 +6,7 @@
 
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="java.util.List"%>
+<%@page import="java.util.ArrayList"%>
 <%@page import="com.UniGig.model.Job"%>
 <%@page import="dao.JobDAO"%>
 <!DOCTYPE html>
@@ -17,37 +18,48 @@
     </head>
     <body>
 <%
-    // 1. Check if a Servlet already sent a filtered jobList to this page
-    List<Job> jobList = (List<Job>) request.getAttribute("jobList");
-    String dbError = "";
+    // 1. Read filter values from URL parameters
+    String keyword = request.getParameter("keyword");
+    keyword = (keyword != null) ? keyword.trim() : "";
 
-    // 2. If opened directly (no Servlet), load all active jobs from the database
-    if (jobList == null) {
+    String locationFilter = request.getParameter("location");
+    locationFilter = (locationFilter != null) ? locationFilter.trim() : "";
+
+    String skillFilter = request.getParameter("skill");
+    skillFilter = (skillFilter != null) ? skillFilter.trim() : "";
+
+    String minRateParam = request.getParameter("minRate");
+    double minRate = 0;
+    if (minRateParam != null && !minRateParam.trim().equals("")) {
         try {
-            JobDAO jobDAO = new JobDAO();
-            jobList = jobDAO.getAllActiveJobs();
-        } catch (Exception e) {
-            dbError = "Unable to load jobs from the database right now.";
+            minRate = Double.parseDouble(minRateParam.trim());
+        } catch (NumberFormatException e) {
+            minRate = 0;
         }
     }
 
-    // 3. Keep the user's search text/selection after submitting the form
-    String keyword = request.getParameter("keyword");
-    if (keyword == null) {
-        keyword = "";
-    }
-    String category = request.getParameter("category");
-    if (category == null) {
-        category = "";
+    // 2. Load dropdown options and filtered active jobs from siswaGigs
+    List<String> locations = new ArrayList<String>();
+    List<String> skills = new ArrayList<String>();
+    List<Job> jobList = (List<Job>) request.getAttribute("jobList");
+    String dbError = "";
+
+    try {
+        JobDAO jobDAO = new JobDAO();
+        locations = jobDAO.getDistinctLocations();
+        skills = jobDAO.getDistinctSkills();
+
+        if (jobList == null) {
+            jobList = jobDAO.searchActiveJobs(keyword, locationFilter, skillFilter, minRate);
+        }
+    } catch (Exception e) {
+        e.printStackTrace();
+        dbError = "Unable to load jobs from the database right now.";
     }
 
-    int totalJobs = 0;
-    if (jobList != null) {
-        totalJobs = jobList.size();
-    }
+    int totalJobs = (jobList != null) ? jobList.size() : 0;
 %>
 
-    <!-- Top Navigation Bar -->
     <div class="navbar">
         <a class="brand" href="index.jsp">UniGig+-</a>
         <div class="nav-right">
@@ -56,25 +68,51 @@
         </div>
     </div>
 
-    <!-- Main Content -->
     <div class="container">
 
-        <!-- Hero Banner + Search -->
+        <!-- Hero Banner + DB Filters -->
         <div class="hero">
             <h1>Find Part-Time Campus Jobs</h1>
             <p>Browse available jobs around university, log in to apply, and track your earnings easily.</p>
 
-            <!-- BACKEND: replace "JobSearchServlet" with your actual Servlet URL pattern -->
-            <form action="JobSearchServlet" method="get" class="search-box">
-                <input type="text" name="keyword" value="<%= keyword %>" placeholder="Search job title...">
-                <select name="category">
-                    <option value="">All categories</option>
-                    <!-- BACKEND: change options if filtering by location or required_skill instead -->
-                    <option value="Events" <%= category.equals("Events") ? "selected" : "" %>>Events</option>
-                    <option value="Library" <%= category.equals("Library") ? "selected" : "" %>>Library</option>
-                    <option value="Admin" <%= category.equals("Admin") ? "selected" : "" %>>Admin</option>
+            <!-- Works directly via JobDAO; change action to "JobSearchServlet" later if preferred -->
+            <form action="index.jsp" method="get" class="search-box">
+                <input type="text" name="keyword" value="<%= keyword %>" placeholder="Search title, skill, or location...">
+
+                <select name="location">
+                    <option value="">All locations</option>
+                    <%
+                        for (int i = 0; i < locations.size(); i++) {
+                            String locOpt = locations.get(i);
+                            String selected = locOpt.equals(locationFilter) ? "selected" : "";
+                    %>
+                        <option value="<%= locOpt %>" <%= selected %>><%= locOpt %></option>
+                    <%
+                        }
+                    %>
                 </select>
-                <button type="submit" class="btn">Search</button>
+
+                <select name="skill">
+                    <option value="">All skills</option>
+                    <%
+                        for (int i = 0; i < skills.size(); i++) {
+                            String skillOpt = skills.get(i);
+                            String selected = skillOpt.equals(skillFilter) ? "selected" : "";
+                    %>
+                        <option value="<%= skillOpt %>" <%= selected %>><%= skillOpt %></option>
+                    <%
+                        }
+                    %>
+                </select>
+
+                <select name="minRate">
+                    <option value="">Any rate</option>
+                    <option value="10" <%= minRate == 10 ? "selected" : "" %>>RM 10+/hr</option>
+                    <option value="12" <%= minRate == 12 ? "selected" : "" %>>RM 12+/hr</option>
+                    <option value="15" <%= minRate == 15 ? "selected" : "" %>>RM 15+/hr</option>
+                </select>
+
+                <button type="submit" class="btn">Filter</button>
                 <a href="index.jsp" class="btn btn-secondary">Reset</a>
             </form>
         </div>
@@ -94,18 +132,27 @@
                 } else if (jobList != null && !jobList.isEmpty()) {
                     for (int i = 0; i < jobList.size(); i++) {
                         Job job = jobList.get(i);
+                        String title = (job.getJobTitle() != null) ? job.getJobTitle() : "Campus Job";
+                        String desc = (job.getDesc() != null) ? job.getDesc() : "";
+                        String skill = (job.getSkills() != null) ? job.getSkills().trim() : "";
+                        String loc = (job.getLocation() != null) ? job.getLocation().trim() : "";
+                        String startStr = (job.getStart() != null) ? job.getStart().toString() : "-";
+                        String endStr = (job.getEnd() != null) ? job.getEnd().toString() : "-";
             %>
                 <div class="job-card">
-                    <h3><%= job.getJobTitle() %></h3>
-                    <!-- BACKEND: replace with employer name once JobDAO joins the users table -->
+                    <h3><%= title %></h3>
                     <p class="job-employer">Campus Employer</p>
-                    <span class="job-rate">RM <%= job.getHourlyRate() %>/hr</span>
-                    <p class="job-desc"><%= job.getDesc() %></p>
+                    <span class="job-rate">RM <%= String.format("%.2f", job.getHourlyRate()) %>/hr</span>
+                    <p class="job-desc"><%= desc %></p>
                     <div>
-                        <span class="job-tag"><%= job.getSkills() %></span>
-                        <span class="job-tag"><%= job.getLocation() %></span>
+                        <% if (!skill.equals("")) { %>
+                            <span class="job-tag"><%= skill %></span>
+                        <% } %>
+                        <% if (!loc.equals("")) { %>
+                            <span class="job-tag"><%= loc %></span>
+                        <% } %>
                     </div>
-                    <p class="job-date">Dates: <%= job.getStart() %> - <%= job.getEnd() %></p>
+                    <p class="job-date">Dates: <%= startStr %> - <%= endStr %></p>
                     <a class="btn" href="jobDetails.jsp?id=<%= job.getJobID() %>">View details</a>
                 </div>
             <%
@@ -113,7 +160,7 @@
                 } else {
             %>
                 <div class="no-results" style="display: block;">
-                    No jobs match your search or no jobs are available right now.
+                    No jobs match your filter or no active jobs are available right now.
                 </div>
             <%
                 }
@@ -122,7 +169,6 @@
 
     </div>
 
-    <!-- Footer -->
     <div class="footer">
         &copy; 2026 UniGig+- | Campus Part-Time Job Platform
     </div>

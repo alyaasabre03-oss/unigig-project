@@ -30,7 +30,7 @@
         <a class="brand" href="studentDashboard.jsp">UniGig+-</a>
         <div class="nav-right">
             <a href="studentDashboard.jsp">Dashboard</a>
-            <a href="index.jsp">Job List</a>
+            <a href="studentJoblist.jsp">Job List</a>
             <a href="myApplications.jsp">My Applications</a>
             <a href="workLog.jsp">Work Log</a>
             <a href="myProfile.jsp">My Profile</a>

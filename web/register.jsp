@@ -46,7 +46,12 @@
                     <label for="email">Email Address</label>
                     <input type="email" id="email" name="email" placeholder="example@student.uitm.edu.my" required>
                 </div>
-
+                
+                <div class="form-group">
+                    <label for="PhoneNum">Phone Number</label>
+                    <input type="text" id="PhoneNum" name="PhoneNum" placeholder="e.g. 0123456789" required>
+                </div>
+                
                 <div class="form-group">
                     <label for="studNum">Student Number (for Students)</label>
                     <input type="text" id="studNum" name="studNum" placeholder="e.g. 2024123456">
@@ -81,26 +86,28 @@
     <div class="footer">
         &copy; 2026 UniGig+- | Campus Part-Time Job Platform
     </div>
-    <script>
-        function checkForm() {
-            var password = document.getElementById("password").value;
-            var confirmPassword = document.getElementById("confirmPassword").value;
-            var clientErrorDiv = document.getElementById("clientError");
+            
+<script>
+    function checkForm() {
+        var password = document.getElementById("password").value;
+        var confirmPassword = document.getElementById("confirmPassword").value;
+        var clientErrorDiv = document.getElementById("clientError");
 
-           if (pass.length < 6) {
-                errorBox.innerHTML = "Password must be at least 6 characters.";
-                errorBox.style.display = "block";
-                return false;
-            }
-
-            if (pass !== confirmPass) {
-                errorBox.innerHTML = "Passwords do not match. Please check again.";
-                errorBox.style.display = "block";
-                return false;
-            }
-            errorBox.style.display = "none"; 
-            return true;
+        if (password.length < 6) {
+            clientErrorDiv.innerHTML = "Password must be at least 6 characters.";
+            clientErrorDiv.style.display = "block";
+            return false;
         }
-    </script>
+
+        if (password !== confirmPassword) {
+            clientErrorDiv.innerHTML = "Passwords do not match. Please check again.";
+            clientErrorDiv.style.display = "block";
+            return false;
+        }
+
+        clientErrorDiv.style.display = "none";
+        return true;
+    }
+</script>
 </body>
 </html>

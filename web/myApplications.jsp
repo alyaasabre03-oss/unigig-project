@@ -1,5 +1,6 @@
 <%@page contentType="text/html" pageEncoding="UTF-8"%>
 <%@page import="java.util.List"%>
+<%@page import="java.text.SimpleDateFormat"%>
 <%@page import="com.UniGig.model.Application"%>
 <%@page import="dao.ApplicationDAO"%>
 <!DOCTYPE html>
@@ -12,10 +13,15 @@
 <body>
 
 <%
-    // 1. Get logged-in student ID from session
+    // Prevent cached page from showing after logout
+    response.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+    response.setHeader("Pragma", "no-cache");
+    response.setDateHeader("Expires", 0);
+
+    // 1. Get logged-in student ID from session (match LoginServlet key: "userId" vs "userID")
     Integer userIdObj = (Integer) session.getAttribute("userId");
 
-    // BACKEND: Uncomment these 4 lines once LoginServlet saves userId in session
+    // Uncomment once LoginServlet saves userId in session
     /*
     if (userIdObj == null) {
         response.sendRedirect("login.jsp");
@@ -23,12 +29,9 @@
     }
     */
 
-    int studentId = 0;
-    if (userIdObj != null) {
-        studentId = userIdObj.intValue();
-    }
-    // TESTING TIP: To preview real DB rows before LoginServlet is done,
-    // temporarily change line above to: int studentId = 1;
+    int studentId = (userIdObj != null) ? userIdObj.intValue() : 0;
+    // TESTING TIP: To preview real siswaGigs rows before LoginServlet is done,
+    // temporarily change the line above to: int studentId = 1;
 
     // 2. Read optional success or error messages from Servlets
     String successMsg = (String) request.getAttribute("successMsg");
@@ -40,7 +43,7 @@
         successMsg = "Application cancelled successfully.";
     }
 
-    // 3. Check if a Servlet already sent appList; otherwise load from DB via DAO
+    // 3. Load student's applications from siswaGigs via ApplicationDAO.getAppByStudent()
     List<Application> appList = (List<Application>) request.getAttribute("appList");
     String dbError = "";
 
@@ -48,8 +51,9 @@
         if (studentId > 0) {
             try {
                 ApplicationDAO appDAO = new ApplicationDAO();
-                appList = appDAO.getApplicationsByStudent(studentId);
+                appList = appDAO.getAppByStudent(studentId);
             } catch (Exception e) {
+                e.printStackTrace();
                 dbError = "Unable to load your applications from the database right now.";
             }
         } else {
@@ -57,21 +61,20 @@
         }
     }
 
-    int totalApps = 0;
-    if (appList != null) {
-        totalApps = appList.size();
-    }
+    int totalApps = (appList != null) ? appList.size() : 0;
+    SimpleDateFormat dateFmt = new SimpleDateFormat("dd MMM yyyy");
 %>
 
     <div class="navbar">
         <a class="brand" href="studentDashboard.jsp">UniGig+-</a>
         <div class="nav-right">
             <a href="studentDashboard.jsp">Dashboard</a>
-            <a href="index.jsp">Job List</a>
+            <a href="studentJoblist.jsp">Job List</a>
             <a href="myApplications.jsp">My Applications</a>
             <a href="workLog.jsp">Work Log</a>
             <a href="myProfile.jsp">My Profile</a>
             <a class="login-btn" href="LogoutServlet" onclick="return confirm('Are you sure you want to log out?');">Logout</a>
+        </div>
     </div>
 
     <div class="container">
@@ -79,18 +82,13 @@
         <h1 class="section-title">My Job Applications</h1>
         <p class="result-count">Total: <%= totalApps %> application(s) found</p>
 
-        <%
-            if (successMsg != null && !successMsg.equals("")) {
-        %>
+        <% if (successMsg != null && !successMsg.equals("")) { %>
             <div class="msg-success"><%= successMsg %></div>
-        <%
-            }
-            if (errorMsg != null && !errorMsg.equals("")) {
-        %>
+        <% } %>
+
+        <% if (errorMsg != null && !errorMsg.equals("")) { %>
             <div class="msg-error"><%= errorMsg %></div>
-        <%
-            }
-        %>
+        <% } %>
 
         <div class="panel-box">
             <div class="panel-header">
@@ -98,23 +96,19 @@
                 <a class="btn btn-small" href="index.jsp">Apply for Another Job</a>
             </div>
 
-            <%
-                if (!dbError.equals("")) {
-            %>
+            <% if (!dbError.equals("")) { %>
                 <div class="no-results" style="display: block;">
                     <%= dbError %>
                 </div>
-            <%
-                } else if (appList != null && !appList.isEmpty()) {
-            %>
+            <% } else if (appList != null && !appList.isEmpty()) { %>
                 <table class="data-table">
                     <thead>
                         <tr>
-                            <th>ID</th>
-                            <th>Job Title</th>
-                            <th>Employer</th>
-                            <th>Rate</th>
+                            <th>App ID</th>
+                            <th>Job ID</th>
                             <th>Date Applied</th>
+                            <th>Hours Worked</th>
+                            <th>Verification</th>
                             <th>Status</th>
                             <th>Action</th>
                         </tr>
@@ -124,60 +118,62 @@
                             for (int i = 0; i < appList.size(); i++) {
                                 Application app = appList.get(i);
 
-                                String jobTitle = app.getJobTitle();
-                                if (jobTitle == null || jobTitle.equals("")) {
-                                    jobTitle = "Campus Job";
-                                }
+                                int appID = app.getAppID();
+                                int jobID = app.getJobID();
+                                String applyDate = (app.getAppDate() != null) ? dateFmt.format(app.getAppDate()) : "-";
+                                double hoursWorked = app.getHoursWorked();
 
-                                String employerName = app.getEmployerName();
-                                if (employerName == null || employerName.equals("")) {
-                                    employerName = "Campus Employer";
-                                }
-
-                                String applyDate = app.getApplyDate();
-                                if (applyDate == null || applyDate.equals("")) {
-                                    applyDate = "-";
-                                }
-
-                                String status = app.getStatus();
+                                String status = app.getAppStatus();
                                 if (status == null || status.trim().equals("")) {
                                     status = "Pending";
+                                } else {
+                                    status = status.trim();
                                 }
 
                                 String badgeClass = "status-pending";
-                                if (status.equalsIgnoreCase("Approved")) {
+                                if (status.equalsIgnoreCase("Hired") || status.equalsIgnoreCase("Approved")) {
                                     badgeClass = "status-approved";
                                 } else if (status.equalsIgnoreCase("Rejected") || status.equalsIgnoreCase("Cancelled")) {
                                     badgeClass = "status-rejected";
                                 }
+
+                                String verification = app.getVerificationStatus();
+                                boolean hasVerification = (verification != null && !verification.trim().equals(""));
+                                String verifyClass = "status-pending";
+                                if (hasVerification) {
+                                    verification = verification.trim();
+                                    if (verification.equalsIgnoreCase("Verified") || verification.equalsIgnoreCase("Approved")) {
+                                        verifyClass = "status-approved";
+                                    } else if (verification.equalsIgnoreCase("Rejected")) {
+                                        verifyClass = "status-rejected";
+                                    }
+                                }
                         %>
                             <tr>
-                                <td>#<%= app.getApplicationId() %></td>
-                                <td><%= jobTitle %></td>
-                                <td><%= employerName %></td>
-                                <td>RM <%= String.format("%.2f", app.getHourlyRate()) %>/hr</td>
+                                <td>#<%= appID %></td>
+                                <td>#<%= jobID %></td>
                                 <td><%= applyDate %></td>
+                                <td><%= String.format("%.1f", hoursWorked) %> hrs</td>
+                                <td>
+                                    <% if (hasVerification) { %>
+                                        <span class="status-badge <%= verifyClass %>"><%= verification %></span>
+                                    <% } else { %>
+                                        -
+                                    <% } %>
+                                </td>
                                 <td><span class="status-badge <%= badgeClass %>"><%= status %></span></td>
                                 <td>
-                                    <%
-                                        if (status.equalsIgnoreCase("Approved")) {
-                                    %>
-                                        <a class="btn btn-small" href="workLog.jsp?jobId=<%= app.getJobId() %>">Log Hours</a>
-                                    <%
-                                        } else if (status.equalsIgnoreCase("Pending")) {
-                                    %>
-                                        <a class="btn btn-secondary btn-small" href="jobDetails.jsp?id=<%= app.getJobId() %>">View</a>
+                                    <% if (status.equalsIgnoreCase("Hired") || status.equalsIgnoreCase("Approved")) { %>
+                                        <a class="btn btn-small" href="workLog.jsp?appId=<%= appID %>&amp;jobId=<%= jobID %>">Log Hours</a>
+                                    <% } else if (status.equalsIgnoreCase("Pending")) { %>
+                                        <a class="btn btn-secondary btn-small" href="jobDetails.jsp?id=<%= jobID %>">View</a>
                                         <form action="CancelApplicationServlet" method="post" style="display: inline;" onsubmit="return confirmCancel();">
-                                            <input type="hidden" name="applicationId" value="<%= app.getApplicationId() %>">
+                                            <input type="hidden" name="applicationId" value="<%= appID %>">
                                             <button type="submit" class="btn btn-danger btn-small">Cancel</button>
                                         </form>
-                                    <%
-                                        } else {
-                                    %>
-                                        <a class="btn btn-secondary btn-small" href="jobDetails.jsp?id=<%= app.getJobId() %>">View</a>
-                                    <%
-                                        }
-                                    %>
+                                    <% } else { %>
+                                        <a class="btn btn-secondary btn-small" href="jobDetails.jsp?id=<%= jobID %>">View</a>
+                                    <% } %>
                                 </td>
                             </tr>
                         <%
@@ -185,15 +181,11 @@
                         %>
                     </tbody>
                 </table>
-            <%
-                } else {
-            %>
+            <% } else { %>
                 <div class="no-results" style="display: block;">
                     You have not applied for any campus jobs yet. Click <b>Apply for Another Job</b> to get started.
                 </div>
-            <%
-                }
-            %>
+            <% } %>
         </div>
 
     </div>

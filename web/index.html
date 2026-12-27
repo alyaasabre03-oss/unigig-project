@@ -1,10 +1,4 @@
 <!DOCTYPE html>
-<!--
-To change this license header, choose License Headers in Project Properties.
-To change this template file, choose Tools | Templates
-and open the template in the editor.
--->
-<!DOCTYPE html>
 <html>
 <head>
     <meta charset="UTF-8">
@@ -21,23 +15,15 @@ and open the template in the editor.
             <a class="login-btn" href="login.jsp">Login / Register</a>
         </div>
     </div>
-
-    <!-- Main Content -->
+    
     <div class="container">
 
-        <!-- Hero Banner + Search -->
         <div class="hero">
             <h1>Find Part-Time Campus Jobs</h1>
             <p>Browse available jobs around university, log in to apply, and track your earnings easily.</p>
 
             <form action="#" method="get" class="search-box" onsubmit="return searchJobs();">
-                <input type="text" id="keyword" name="keyword" placeholder="Search job title...">
-                <select id="category" name="category">
-                    <option value="">All categories</option>
-                    <option value="Events">Events</option>
-                    <option value="Library">Library</option>
-                    <option value="Admin">Admin</option>
-                </select>
+                <input type="text" id="keyword" name="keyword" placeholder="Search job title or location...">
                 <button type="submit" class="btn">Search</button>
                 <button type="button" class="btn btn-secondary" onclick="resetSearch();">Reset</button>
             </form>
@@ -55,7 +41,6 @@ and open the template in the editor.
                 <span class="job-rate">RM 12/hr</span>
                 <p class="job-desc">Help guests at campus events.</p>
                 <div>
-                    <span class="job-tag">Events</span>
                     <span class="job-tag">Main Campus</span>
                 </div>
                 <p class="job-date">Dates: 1-20 Dec 2026</p>
@@ -69,7 +54,6 @@ and open the template in the editor.
                 <span class="job-rate">RM 10/hr</span>
                 <p class="job-desc">Sort and arrange returned books onto shelves during busy hours.</p>
                 <div>
-                    <span class="job-tag">Library</span>
                     <span class="job-tag">Main Library</span>
                 </div>
                 <p class="job-date">Dates: Sample dates</p>
@@ -83,7 +67,6 @@ and open the template in the editor.
                 <span class="job-rate">RM 14/hr</span>
                 <p class="job-desc">Assist office staff with updating student records and spreadsheets.</p>
                 <div>
-                    <span class="job-tag">Admin</span>
                     <span class="job-tag">Admin Block</span>
                 </div>
                 <p class="job-date">Dates: Sample dates</p>
@@ -97,25 +80,21 @@ and open the template in the editor.
 
     </div>
 
-    <!-- Footer -->
     <div class="footer">
         &copy; 2026 UniGig+- | Campus Part-Time Job Platform
     </div>
 
-    <!-- Simple Search Script (for static HTML preview) -->
     <script>
         function searchJobs() {
-            var keyword = document.getElementById("keyword").value.toLowerCase();
-            var category = document.getElementById("category").value.toLowerCase();
+            var keyword = document.getElementById("keyword").value.toLowerCase().trim();
             var cards = document.getElementsByClassName("job-card");
             var count = 0;
 
             for (var i = 0; i < cards.length; i++) {
                 var text = cards[i].innerText.toLowerCase();
                 var matchKeyword = (keyword === "" || text.indexOf(keyword) !== -1);
-                var matchCategory = (category === "" || text.indexOf(category) !== -1);
 
-                if (matchKeyword && matchCategory) {
+                if (matchKeyword) {
                     cards[i].style.display = "inline-block";
                     count++;
                 } else {
@@ -136,7 +115,6 @@ and open the template in the editor.
 
         function resetSearch() {
             document.getElementById("keyword").value = "";
-            document.getElementById("category").value = "";
             searchJobs();
         }
     </script>
