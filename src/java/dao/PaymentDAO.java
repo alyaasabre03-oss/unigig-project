@@ -145,7 +145,7 @@ public class PaymentDAO {
 
         try {
             con = DBConnection.createConnection();
-            String sql = "SELECT COALESCE(SUM(net_amount), 0) AS total FROM payment WHERE payment_status = 'ACTIVE'";
+            String sql = "SELECT COALESCE(SUM(net_amount), 0) AS total FROM payment WHERE payment_status = 'PENDING'";
             stmt = con.prepareStatement(sql);
             rs = stmt.executeQuery();
 
@@ -161,4 +161,5 @@ public class PaymentDAO {
         }
         return 0.0;
     }
+    
 }
