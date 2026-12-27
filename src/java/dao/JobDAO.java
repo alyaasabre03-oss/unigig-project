@@ -50,7 +50,7 @@ public class JobDAO {
         try{
             con = DBConnection.createConnection();
             stmt = con.createStatement();
-            rs = stmt.executeQuery("SELECT * FROM job WHERE job_status = 'ACTIVE' ORDERED BY job_id DESC");
+            rs = stmt.executeQuery("SELECT * FROM job WHERE job_status = 'ACTIVE' ORDER BY job_id DESC");
             
             while(rs.next()){
                 Job job = new Job();
