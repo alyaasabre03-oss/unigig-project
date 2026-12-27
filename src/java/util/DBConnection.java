@@ -7,7 +7,7 @@ package util;
 import java.sql.*;
 
 public class DBConnection {
-    private static final String URL = "jdbc:derby://localhost:1527/siswaGigs [app on APP]";
+    private static final String URL = "jdbc:derby://localhost:1527/siswaGigs";
     private static final String USER = "app";
     private static final String PASS = "app";
     
