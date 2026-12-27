@@ -81,7 +81,7 @@ public class PaymentDAO {
                 p.setAppID(rs.getInt("application_id"));
                 p.setTotalHours(rs.getDouble("total_hours"));
                 p.setHourlyRate(rs.getDouble("hourly_rate"));
-                p.setGrossAmount(rs.getDouble("gross_Amount"));
+                p.setGrossAmount(rs.getDouble("gross_amount"));
                 p.setProcessingFee(rs.getDouble("processing_fee"));
                 p.setNetAmount(rs.getDouble("net_amount"));
                 p.setPaymentStatus(rs.getString("payment_status"));
@@ -111,5 +111,54 @@ public class PaymentDAO {
             e.printStackTrace();
         }
         return 0.0;
-    }    
+    }   
+    //count total pending payments
+     public int getPendingCount(){
+        Connection con = null;
+        PreparedStatement stmt = null;
+        ResultSet rs = null;
+        int total = 0;
+
+        try {
+            con = DBConnection.createConnection();
+            String sql = "SELECT COUNT(*) FROM payment WHERE payment_status = 'PENDING'";
+            stmt = con.prepareStatement(sql);
+            rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                total = rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try { if (rs != null) rs.close(); } catch (SQLException e) {}
+            try { if (stmt != null) stmt.close(); } catch (SQLException e) {}
+            try { if (con != null) con.close(); } catch (SQLException e) {}
+        }
+        return total;
+    }
+    //total pending paymnet amount //ni optional kalau taknak pakai can delete xoxo
+      public double getTotalPendingAmount(){
+        Connection con = null;
+        PreparedStatement stmt = null;
+        ResultSet rs = null;
+
+        try {
+            con = DBConnection.createConnection();
+            String sql = "SELECT COALESCE(SUM(net_amount), 0) AS total FROM payment WHERE payment_status = 'ACTIVE'";
+            stmt = con.prepareStatement(sql);
+            rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                return rs.getDouble("total");
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try { if (rs != null) rs.close(); } catch (SQLException e) {}
+            try { if (stmt != null) stmt.close(); } catch (SQLException e) {}
+            try { if (con != null) con.close(); } catch (SQLException e) {}
+        }
+        return 0.0;
+    }
 }
