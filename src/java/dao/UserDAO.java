@@ -164,4 +164,55 @@ public class UserDAO {
         }
         return false;
     }
+    //calculate total user
+    public int getTotalUsers(){
+        Connection con = null;
+        PreparedStatement stmt = null;
+        ResultSet rs = null;
+        int total = 0;
+
+        try {
+            con = DBConnection.createConnection();
+            String sql = "SELECT COUNT(*) FROM users";
+            stmt = con.prepareStatement(sql);
+            rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                total = rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try { if (rs != null) rs.close(); } catch (SQLException e) {}
+            try { if (stmt != null) stmt.close(); } catch (SQLException e) {}
+            try { if (con != null) con.close(); } catch (SQLException e) {}
+        }
+        return total;
+    }
+    //calculate total user  by role
+    public int getUserByRole(String role){
+        Connection con = null;
+        PreparedStatement stmt = null;
+        ResultSet rs = null;
+        int total = 0;
+
+        try {
+            con = DBConnection.createConnection();
+            String sql = "SELECT COUNT(*) FROM users WHERE role = ?";
+            stmt = con.prepareStatement(sql);
+            stmt.setString(1, role);
+            rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                total = rs.getInt(1);
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try { if (rs != null) rs.close(); } catch (SQLException e) {}
+            try { if (stmt != null) stmt.close(); } catch (SQLException e) {}
+            try { if (con != null) con.close(); } catch (SQLException e) {}
+        }
+        return total;
+    }
 }
