@@ -17,7 +17,7 @@ public class JobDAO {
         
         try{
             con = DBConnection.createConnection();
-            String sql = "INSERT INTO job (user_id, job_title, description, location, required_skill, hourly_rate, start_date, end_date, application_deadline, job_status)" + " VALUES(?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO job (user_id, job_title, description, location, required_skill, hourly_rate, start_date, end_date, application_deadline, job_status) " + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
             stmt = con.prepareStatement(sql);
             stmt.setInt(1, job.getUserID());
             stmt.setString(2, job.getJobTitle());
@@ -62,7 +62,7 @@ public class JobDAO {
                 job.setSkills(rs.getString("required_skill"));
                 job.setHourlyRate(rs.getDouble("hourly_rate"));
                 job.setStart(rs.getDate("start_date"));
-                job.setEnd(rs.getDate("End_date"));
+                job.setEnd(rs.getDate("end_date"));
                 job.setAppDeadline(rs.getDate("application_deadline"));
                 job.setJobStatus(rs.getString("job_status"));
                 list.add(job);
@@ -134,12 +134,71 @@ public class JobDAO {
         }
         return "Failed to delete job";
     }
-    //count total active jobs
-     public int getActiveJobsCount(){
+    
+    // Get unique locations from active jobs for the filter dropdown
+    public List<String> getDistinctLocations() {
+        List<String> list = new ArrayList<>();
+        Connection con = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+
+        try {
+            con = DBConnection.createConnection();
+            stmt = con.createStatement();
+            rs = stmt.executeQuery(
+                "SELECT DISTINCT location FROM job " +
+                "WHERE job_status = 'ACTIVE' AND location IS NOT NULL AND TRIM(location) <> '' " +
+                "ORDER BY location ASC"
+            );
+
+            while (rs.next()) {
+                list.add(rs.getString("location").trim());
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try { if (rs != null) rs.close(); } catch (SQLException e) {}
+            try { if (stmt != null) stmt.close(); } catch (SQLException e) {}
+            try { if (con != null) con.close(); } catch (SQLException e) {}
+        }
+        return list;
+    }
+
+    // Get unique required skills from active jobs for the filter dropdown
+    public List<String> getDistinctSkills() {
+        List<String> list = new ArrayList<>();
+        Connection con = null;
+        Statement stmt = null;
+        ResultSet rs = null;
+
+        try {
+            con = DBConnection.createConnection();
+            stmt = con.createStatement();
+            rs = stmt.executeQuery(
+                "SELECT DISTINCT required_skill FROM job " +
+                "WHERE job_status = 'ACTIVE' AND required_skill IS NOT NULL AND TRIM(required_skill) <> '' " +
+                "ORDER BY required_skill ASC"
+            );
+
+            while (rs.next()) {
+                list.add(rs.getString("required_skill").trim());
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try { if (rs != null) rs.close(); } catch (SQLException e) {}
+            try { if (stmt != null) stmt.close(); } catch (SQLException e) {}
+            try { if (con != null) con.close(); } catch (SQLException e) {}
+        }
+        return list;
+    }
+
+    // Filter active jobs using real job table columns
+    public List<Job> searchActiveJobs(String keyword, String location, String skill, double minRate) {
+        List<Job> list = new ArrayList<>();
         Connection con = null;
         PreparedStatement stmt = null;
         ResultSet rs = null;
-<<<<<<< HEAD
 
         StringBuilder sql = new StringBuilder("SELECT * FROM job WHERE job_status = 'ACTIVE'");
         List<Object> params = new ArrayList<>();
@@ -169,18 +228,36 @@ public class JobDAO {
         }
 
         sql.append(" ORDER BY job_id DESC");
-=======
-        int total = 0;
->>>>>>> 3a17bc4edfaa07fb1e5da0c5f00491fb58a2c2cb
 
         try {
             con = DBConnection.createConnection();
-            String sql = "SELECT COUNT(*) FROM job WHERE job_status = 'ACTIVE'";
-            stmt = con.prepareStatement(sql);
+            stmt = con.prepareStatement(sql.toString());
+
+            for (int i = 0; i < params.size(); i++) {
+                Object param = params.get(i);
+                if (param instanceof Double) {
+                    stmt.setDouble(i + 1, ((Double) param).doubleValue());
+                } else {
+                    stmt.setString(i + 1, (String) param);
+                }
+            }
+
             rs = stmt.executeQuery();
 
-            if (rs.next()) {
-                total = rs.getInt(1);
+            while (rs.next()) {
+                Job job = new Job();
+                job.setJobID(rs.getInt("job_id"));
+                job.setUserID(rs.getInt("user_id"));
+                job.setJobTitle(rs.getString("job_title"));
+                job.setDesc(rs.getString("description"));
+                job.setLocation(rs.getString("location"));
+                job.setSkills(rs.getString("required_skill"));
+                job.setHourlyRate(rs.getDouble("hourly_rate"));
+                job.setStart(rs.getDate("start_date"));
+                job.setEnd(rs.getDate("end_date"));
+                job.setAppDeadline(rs.getDate("application_deadline"));
+                job.setJobStatus(rs.getString("job_status"));
+                list.add(job);
             }
         } catch (SQLException e) {
             e.printStackTrace();
@@ -189,8 +266,6 @@ public class JobDAO {
             try { if (stmt != null) stmt.close(); } catch (SQLException e) {}
             try { if (con != null) con.close(); } catch (SQLException e) {}
         }
-        return total;
+        return list;
     }
-    
-    
 }
