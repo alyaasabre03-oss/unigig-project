@@ -49,7 +49,7 @@ public class UserDAO {
             
             int i = stmt.executeUpdate();
             if(i != 0){
-                return "SUCSESS";
+                return "SUCCESS";
             }
         }catch(SQLException e){
             e.printStackTrace();

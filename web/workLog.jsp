@@ -37,7 +37,7 @@
             <a href="index.jsp">Job List</a>
             <a href="myApplications.jsp">My Applications</a>
             <a href="workLog.jsp">Work Log</a>
-            <a href="myProfile.jsp">My Profile</a>
+            <a href="studentJoblist.jsp">Job List</a>
             <a class="login-btn" href="LogoutServlet" onclick="return confirm('Are you sure you want to log out?');">Logout</a>
         </div>
     </div>

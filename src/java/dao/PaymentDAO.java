@@ -23,7 +23,7 @@ public class PaymentDAO {
             double netAmount = grossAmount - processingFee;
             
             con = DBConnection.createConnection();
-            String sql = "INSERT INTO payment (application_id, total_hours, hourly_rate, gross_amount, processing_fee, net_amount, payment_status)" + "Values (?, ?, ?, ?, ?, ?, ?)";
+            String sql = "INSERT INTO payment (application_id, total_hours, hourly_rate, gross_amount, processing_fee, net_amount, payment_status)" + "VALUES (?, ?, ?, ?, ?, ?, ?)";
             stmt = con.prepareStatement(sql);
             stmt.setInt(1, payment.getAppID());
             stmt.setDouble(2, totalHours);
@@ -81,7 +81,7 @@ public class PaymentDAO {
                 p.setAppID(rs.getInt("application_id"));
                 p.setTotalHours(rs.getDouble("total_hours"));
                 p.setHourlyRate(rs.getDouble("hourly_rate"));
-                p.setGrossAmount(rs.getDouble("gross_Amount"));
+                p.setGrossAmount(rs.getDouble("gross_amount"));
                 p.setProcessingFee(rs.getDouble("processing_fee"));
                 p.setNetAmount(rs.getDouble("net_amount"));
                 p.setPaymentStatus(rs.getString("payment_status"));

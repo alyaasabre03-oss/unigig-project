@@ -72,6 +72,49 @@ public class JobDAO {
         }
         return list;
     }
+    
+    // Load a single job by ID (for jobDetails.jsp)
+    public Job getJobById(int jobID) {
+        Job job = null;
+        Connection con = null;
+        PreparedStatement stmt = null;
+        ResultSet rs = null;
+
+        try {
+            con = DBConnection.createConnection();
+            if (con == null) {
+                throw new IllegalStateException(
+                    "DBConnection.createConnection() returned null."
+                );
+            }
+            stmt = con.prepareStatement("SELECT * FROM job WHERE job_id = ?");
+            stmt.setInt(1, jobID);
+            rs = stmt.executeQuery();
+
+            if (rs.next()) {
+                job = new Job();
+                job.setJobID(rs.getInt("job_id"));
+                job.setUserID(rs.getInt("user_id"));
+                job.setJobTitle(rs.getString("job_title"));
+                job.setDesc(rs.getString("description"));
+                job.setLocation(rs.getString("location"));
+                job.setSkills(rs.getString("required_skill"));
+                job.setHourlyRate(rs.getDouble("hourly_rate"));
+                job.setStart(rs.getDate("start_date"));
+                job.setEnd(rs.getDate("end_date"));
+                job.setAppDeadline(rs.getDate("application_deadline"));
+                job.setJobStatus(rs.getString("job_status"));
+            }
+        } catch (SQLException e) {
+            e.printStackTrace();
+        } finally {
+            try { if (rs != null) rs.close(); } catch (SQLException e) {}
+            try { if (stmt != null) stmt.close(); } catch (SQLException e) {}
+            try { if (con != null) con.close(); } catch (SQLException e) {}
+        }
+        return job;
+    }
+    
     //admin delete expired job
     public String deleteJob(int jobID){
         Connection con= null;
@@ -161,8 +204,8 @@ public class JobDAO {
         List<Object> params = new ArrayList<>();
 
         if (keyword != null && !keyword.trim().isEmpty()) {
-            sql.append(" AND (job_title LIKE ? OR description LIKE ? OR location LIKE ? OR required_skill LIKE ?)");
-            String like = "%" + keyword.trim() + "%";
+            sql.append(" AND (LOWER(job_title) LIKE ? OR LOWER(description) LIKE ? OR LOWER(location) LIKE ? OR LOWER(required_skill) LIKE ?)");
+            String like = "%" + keyword.trim().toLowerCase() + "%";
             params.add(like);
             params.add(like);
             params.add(like);

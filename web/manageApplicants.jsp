@@ -15,13 +15,13 @@
     response.setDateHeader("Expires", 0);
 
     // BACKEND: Uncomment once LoginServlet sets userId and role in session
-    /*
+    
     String roleCheck = (String) session.getAttribute("role");
     if (session.getAttribute("userId") == null || !"employer".equalsIgnoreCase(roleCheck)) {
         response.sendRedirect("login.jsp");
         return;
     }
-    */
+    
 
     String selectedJobId = request.getParameter("jobId");
     if (selectedJobId == null) {

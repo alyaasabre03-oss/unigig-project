@@ -59,7 +59,8 @@
         <div class="panel-box">
             <div class="panel-header">
                 <h2>Application History</h2>
-                <a class="btn btn-small" href="index.jsp">Apply for Another Job</a>
+                <a class="btn btn-small" href="studentJoblist.jsp">Apply for Another Job</a>
+                <%-- BACKEND: Replace sample rows with a loop from ApplicationDAO.getAppByStudent(userId) --%>
             </div>
 
             <table class="data-table">

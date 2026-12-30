@@ -24,7 +24,6 @@
             try {
                 int jobId = Integer.parseInt(idParam.trim());
                 JobDAO jobDAO = new JobDAO();
-                // BACKEND: replace getJobById(jobId) with your exact JobDAO method name
                 job = jobDAO.getJobById(jobId);
 
                 if (job == null) {
@@ -33,6 +32,7 @@
             } catch (NumberFormatException e) {
                 errorMsg = "Invalid job ID.";
             } catch (Exception e) {
+                e.printStackTrace();
                 errorMsg = "Unable to load job details from the database right now.";
             }
         }
@@ -46,6 +46,7 @@
             <a class="login-btn" href="login.jsp">Login / Register</a>
         </div>
     </div>
+
     <div class="container">
         <div class="details-box">
 
@@ -58,63 +59,77 @@
                 </div>
             <%
                 } else {
+                    String title = (job.getJobTitle() != null) ? job.getJobTitle() : "Campus Job";
+                    String desc = (job.getDesc() != null) ? job.getDesc() : "-";
+                    String skill = (job.getSkills() != null && !job.getSkills().trim().equals("")) ? job.getSkills().trim() : "-";
+                    String location = (job.getLocation() != null && !job.getLocation().trim().equals("")) ? job.getLocation().trim() : "-";
+                    String startStr = (job.getStart() != null) ? job.getStart().toString() : "-";
+                    String endStr = (job.getEnd() != null) ? job.getEnd().toString() : "-";
+                    String rateStr = String.format("%.2f", job.getHourlyRate());
             %>
                 <!-- Job Title & Rate -->
                 <div class="details-header">
-                    <h2><%= job.getJobTitle() %></h2>
+                    <h2><%= title %></h2>
                     <!-- BACKEND: replace with employer name once JobDAO joins the users table -->
                     <p class="details-employer">Posted by: Campus Employer</p>
-                    <span class="job-rate">RM <%= job.getHourlyRate() %>/hr</span>
-                    <span class="job-tag"><%= job.getSkills() %></span>
+                    <span class="job-rate">RM <%= rateStr %>/hr</span>
+                    <% if (!skill.equals("-")) { %>
+                        <span class="job-tag"><%= skill %></span>
+                    <% } %>
                 </div>
 
                 <!-- Job Information Table -->
                 <table class="details-table">
                     <tr>
                         <th>Location</th>
-                        <td><%= job.getLocation() %></td>
+                        <td><%= location %></td>
                     </tr>
                     <tr>
                         <th>Required Skill</th>
-                        <td><%= job.getSkills() %></td>
+                        <td><%= skill %></td>
                     </tr>
                     <tr>
                         <th>Hourly Rate</th>
-                        <td>RM <%= job.getHourlyRate() %> / hour</td>
+                        <td>RM <%= rateStr %> / hour</td>
                     </tr>
                     <tr>
                         <th>Work Dates</th>
-                        <td><%= job.getStart() %> to <%= job.getEnd() %></td>
+                        <td><%= startStr %> to <%= endStr %></td>
                     </tr>
                 </table>
 
                 <!-- Job Description -->
                 <h3 class="details-section-title">Job Description</h3>
-                <p class="details-desc"><%= job.getDesc() %></p>
+                <p class="details-desc"><%= desc %></p>
 
-                <!-- Guest Apply Notice -->
-                <div class="apply-note">
-                    Please <b>log in</b> as a student to apply for this campus job.
-                </div>
-
-                <div class="details-actions">
-                    <%
-                        if (session.getAttribute("userId") != null) {
-                    %>
+                <%
+                    if (session.getAttribute("userId") != null) {
+                %>
+                    <div class="details-actions">
                         <form action="ApplyJobServlet" method="post" style="display: inline;">
-                            <input type="hidden" name="jobId" value="<%= job.getJobID() %>">
+                            <input type="hidden" name="jobID" value="<%= job.getJobID() %>">
                             <button type="submit" class="btn">Apply Now</button>
                         </form>
-                    <%
-                        } else {
-                    %>
+                        <a class="btn btn-secondary" href="index.jsp">Back to Job List</a>
+                    </div>
+                <%
+                    } else {
+                %>
+                    <div class="apply-note">
+                        Please <b>log in</b> as a student to apply for this campus job.
+                    </div>
+                    <div class="details-actions">
                         <a class="btn" href="login.jsp">Login to Apply</a>
-                    <%
-                        }
-                    %>
-                    <a class="btn btn-secondary" href="index.jsp">Back to Job List</a>
-                </div>
+                        <a class="btn btn-secondary" href="index.jsp">Back to Job List</a>
+                    </div>
+                <%
+                    }
+                %>
+            <%
+                }
+            %>
         </div>
+    </div>
 
     <div class="footer">
         &copy; 2026 UniGig+- | Campus Part-Time Job Platform

@@ -51,7 +51,7 @@
             <a href="postJob.jsp">Post Job</a>
             <a href="manageApplicants.jsp">Applicants</a>
             <a href="approveWorkLogs.jsp">Work Logs</a>
-            <a href="myProfile.jsp">My Profile</a>
+            <a href="employerProfile.jsp">My Profile</a>
             <a class="login-btn" href="LogoutServlet" onclick="return confirm('Are you sure you want to log out?');">Logout</a>
         </div>
     </div>

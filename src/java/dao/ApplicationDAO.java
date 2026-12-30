@@ -62,7 +62,7 @@ public class ApplicationDAO {
         
         try{
             con = DBConnection.createConnection();
-            String sql = "UPDATE application SET hours_worked = ?, werification_status = ? WHERE application_id = ?";
+            String sql = "UPDATE application SET hours_worked = ?, verification_status = ? WHERE application_id = ?";
             stmt = con.prepareStatement(sql);
             stmt.setDouble(1, hoursWorked);
             stmt.setString(2, verificationStatus);

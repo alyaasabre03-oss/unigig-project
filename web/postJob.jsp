@@ -38,13 +38,11 @@
     String location = "";
     String skills = "";
     String hourlyRate = "";
-    String status = "Active";
+    String status = "ACTIVE";
     String startDate = "";
     String endDate = "";
     String desc = "";
 
-    /*
-    BACKEND: Uncomment after JobDAO.getJobById(int) is ready to load real siswaGigs values
     if (isEdit) {
         try {
             dao.JobDAO jobDAO = new dao.JobDAO();
@@ -54,15 +52,16 @@
                 if (job.getLocation() != null) location = job.getLocation();
                 if (job.getSkills() != null) skills = job.getSkills();
                 hourlyRate = String.valueOf(job.getHourlyRate());
-                if (job.getStart() != null) startDate = job.getStart();
-                if (job.getEnd() != null) endDate = job.getEnd();
+                if (job.getJobStatus() != null) status = job.getJobStatus().trim().toUpperCase();
+                if (job.getStart() != null) startDate = job.getStart().toString();
+                if (job.getEnd() != null) endDate = job.getEnd().toString();
                 if (job.getDesc() != null) desc = job.getDesc();
             }
         } catch (Exception e) {
             errorMsg = "Could not load job details for editing.";
         }
     }
-    */
+    
 %>
 
     <div class="navbar">
@@ -72,7 +71,7 @@
             <a href="postJob.jsp">Post Job</a>
             <a href="manageApplicants.jsp">Applicants</a>
             <a href="approveWorkLogs.jsp">Work Logs</a>
-            <a href="myProfile.jsp">My Profile</a>
+            <a href="employerProfile.jsp">My Profile</a>
             <a class="login-btn" href="LogoutServlet" onclick="return confirm('Are you sure you want to log out?');">Logout</a>
         </div>
     </div>
@@ -134,8 +133,8 @@
                 <div class="form-group half-field">
                     <label for="status">Listing Status</label>
                     <select id="status" name="status" required>
-                        <option value="Active" <%= status.equals("Active") ? "selected" : "" %>>Active (Accepting Applicants)</option>
-                        <option value="Closed" <%= status.equals("Closed") ? "selected" : "" %>>Closed</option>
+                        <option value="ACTIVE" <%= status.equals("ACTIVE") ? "selected" : "" %>>Active (Accepting Applicants)</option>
+                        <option value="CLOSED" <%= status.equals("CLOSED") ? "selected" : "" %>>Closed</option>
                     </select>
                 </div>
 

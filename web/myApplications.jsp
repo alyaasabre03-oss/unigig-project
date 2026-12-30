@@ -72,7 +72,7 @@
             <a href="studentJoblist.jsp">Job List</a>
             <a href="myApplications.jsp">My Applications</a>
             <a href="workLog.jsp">Work Log</a>
-            <a href="myProfile.jsp">My Profile</a>
+            <a href="employerProfile.jsp">My Profile</a>
             <a class="login-btn" href="LogoutServlet" onclick="return confirm('Are you sure you want to log out?');">Logout</a>
         </div>
     </div>
@@ -93,7 +93,7 @@
         <div class="panel-box">
             <div class="panel-header">
                 <h2>Application History</h2>
-                <a class="btn btn-small" href="index.jsp">Apply for Another Job</a>
+                <a class="btn btn-small" href="studentJoblist.jsp">Apply for Another Job</a>
             </div>
 
             <% if (!dbError.equals("")) { %>

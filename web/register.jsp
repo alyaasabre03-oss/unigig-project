@@ -60,8 +60,8 @@
                 <div class="form-group">
                     <label for="role">Register As</label>
                     <select id="role" name="role" required>
-                        <option value="student">Student</option>
-                        <option value="employer">Employer</option>
+                        <option value="STUDENT">Student</option>
+                        <option value="EMPLOYER">Employer</option>
                     </select>
                 </div>
 
